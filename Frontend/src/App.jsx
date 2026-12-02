@@ -9,6 +9,7 @@ import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Profile from "./pages/Profile";
 import Applications from "./pages/Applications";
+import Notifications from "./pages/Notifications";
 
 function PublicLayout() {
   return (
@@ -40,7 +41,7 @@ export default function App() {
         <Route path="/profile" element={<ComingSoon name="Profile" />} />
         <Route path="/saved" element={<ComingSoon name="Saved" />} />
         <Route path="/applications" element={<ComingSoon name="Applications" />} />
-        <Route path="/notifications" element={<ComingSoon name="Notifications" />} />
+        <Route path="/notifications" element={<Notifications />} />
       </Route>
     </Routes>
   );
