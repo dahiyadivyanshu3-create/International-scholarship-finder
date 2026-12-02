@@ -5,25 +5,19 @@ import { getApplications } from "../api/applications";
 import LoadState from "../components/LoadState";
 import StatusBadge from "../components/StatusBadge";
 import Flag from "../components/Flag";
+import { formatDate } from "../utils/deadline";
 
 const tabs = ["All", "In Progress", "Shortlisted", "Rejected"];
 
-const formatDate = (d) =>
-  new Date(d).toLocaleDateString("en-GB", {
-    day: "2-digit", month: "short", year: "numeric", timeZone: "UTC",
-  });
-
 export default function Applications() {
   const [tab, setTab] = useState("All");
-
-  // har application ke saath uski scholarship ki details jod do
- const { data, loading, error } = useAsync(getApplications);
-const rows = data || [];
-
-  const count = (t) => (t === "All" ? rows.length : rows.filter((r) => r.status === t).length);
-  const visible = tab === "All" ? rows : rows.filter((r) => r.status === tab);
+  const { data, loading, error } = useAsync(getApplications);
 
   if (loading || error) return <LoadState loading={loading} error={error} />;
+
+  const rows = data || [];
+  const count = (t) => (t === "All" ? rows.length : rows.filter((r) => r.status === t).length);
+  const visible = tab === "All" ? rows : rows.filter((r) => r.status === tab);
 
   return (
     <div>
@@ -62,16 +56,20 @@ const rows = data || [];
               <tr key={r.id} className="border-b border-slate-100 last:border-0">
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
-                    <Flag code={r.s.code} country={r.s.country} className="h-6 w-9 rounded shadow-sm" />
-                    <span className="font-medium text-slate-900">{r.s.name}</span>
+                    <Flag
+                      code={r.scholarship.code}
+                      country={r.scholarship.country}
+                      className="h-6 w-9 rounded text-2xl shadow-sm"
+                    />
+                    <span className="font-medium text-slate-900">{r.scholarship.name}</span>
                   </div>
                 </td>
-                <td className="px-4 py-3 text-slate-600">{r.s.country}</td>
+                <td className="px-4 py-3 text-slate-600">{r.scholarship.country}</td>
                 <td className="px-4 py-3 text-slate-600">{formatDate(r.appliedOn)}</td>
                 <td className="px-4 py-3"><StatusBadge status={r.status} /></td>
                 <td className="px-4 py-3">
                   <Link
-                    to={`/scholarship/${r.s.id}`}
+                    to={`/scholarship/${r.scholarship.id}`}
                     className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary hover:text-white"
                   >
                     View

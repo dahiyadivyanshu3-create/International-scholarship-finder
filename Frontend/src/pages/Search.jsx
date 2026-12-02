@@ -4,6 +4,7 @@ import useAsync from "../hooks/useAsync";
 import { getScholarships } from "../api/scholarships";
 import LoadState from "../components/LoadState";
 import ScholarshipCard from "../components/ScholarshipCard";
+import { daysLeft } from "../utils/deadline";
 
 export default function Search() {
   const [params] = useSearchParams();
@@ -31,14 +32,21 @@ const scholarships = data || [];
     setTypes([]);
   };
 
-  const results = scholarships.filter(
+ const results = scholarships
+  .filter(
     (s) =>
       (!q || s.name.toLowerCase().includes(q) || s.country.toLowerCase().includes(q)) &&
       (!country || s.country === country) &&
       (levels.length === 0 || levels.some((l) => s.levels.includes(l))) &&
       (types.length === 0 || types.includes(s.funding))
-  );
-
+  )
+  .sort((a, b) => {
+    const da = daysLeft(a.deadline);
+    const db = daysLeft(b.deadline);
+    const ea = da < 0, eb = db < 0;
+    if (ea !== eb) return ea ? 1 : -1;   // expired hamesha neeche
+    return da - db;                       // jo pehle band ho wo upar
+  });
   if (loading || error) return <LoadState loading={loading} error={error} />;
 
   return (
