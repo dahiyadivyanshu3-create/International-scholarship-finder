@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import applications from "../data/applications";
-import scholarships from "../data/scholarships";
+import useAsync from "../hooks/useAsync";
+import { getApplications } from "../api/applications";
+import LoadState from "../components/LoadState";
 import StatusBadge from "../components/StatusBadge";
 import Flag from "../components/Flag";
 
@@ -16,12 +17,13 @@ export default function Applications() {
   const [tab, setTab] = useState("All");
 
   // har application ke saath uski scholarship ki details jod do
-  const rows = applications
-    .map((a) => ({ ...a, s: scholarships.find((s) => s.id === a.scholarshipId) }))
-    .filter((r) => r.s);
+ const { data, loading, error } = useAsync(getApplications);
+const rows = data || [];
 
   const count = (t) => (t === "All" ? rows.length : rows.filter((r) => r.status === t).length);
   const visible = tab === "All" ? rows : rows.filter((r) => r.status === tab);
+
+  if (loading || error) return <LoadState loading={loading} error={error} />;
 
   return (
     <div>

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import scholarships from "../data/scholarships";
-import allDetails from "../data/scholarshipDetails";
+import useAsync from "../hooks/useAsync";
+import { getScholarship, getScholarshipDetails } from "../api/scholarships";
+import LoadState from "../components/LoadState";
 import Flag from "../components/Flag";
 
 const tabs = ["Overview", "Eligibility", "Benefits", "How to Apply", "FAQs"];
@@ -23,10 +24,13 @@ export default function Details() {
   const { id } = useParams();
   const [tab, setTab] = useState("Overview");
 
-  const s = scholarships.find((item) => item.id === Number(id));
-  if (!s) return <p className="p-6">Scholarship not found.</p>;
+  const { data: s, loading, error } = useAsync(() => getScholarship(id), [id]);
+  const { data: d, loading: dLoading } = useAsync(() => getScholarshipDetails(id), [id]);
 
-  const d = allDetails[s.id];
+  if (loading || dLoading || error) {
+    return <LoadState loading={loading || dLoading} error={error} />;
+  }
+  if (!s) return <p className="p-6">Scholarship not found.</p>;
 
   const renderTab = () => {
     if (!d) return <p className="mt-3 text-sm text-slate-500">Details will be added soon.</p>;

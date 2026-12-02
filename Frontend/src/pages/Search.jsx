@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import scholarships from "../data/scholarships";
+import useAsync from "../hooks/useAsync";
+import { getScholarships } from "../api/scholarships";
+import LoadState from "../components/LoadState";
 import ScholarshipCard from "../components/ScholarshipCard";
 
 export default function Search() {
@@ -10,6 +12,8 @@ export default function Search() {
   const [country, setCountry] = useState("");
   const [levels, setLevels] = useState([]);
   const [types, setTypes] = useState([]);
+  const { data, loading, error } = useAsync(getScholarships);
+const scholarships = data || [];
 
   const countries = [...new Set(scholarships.map((s) => s.country))];
 
@@ -34,6 +38,8 @@ export default function Search() {
       (levels.length === 0 || levels.some((l) => s.levels.includes(l))) &&
       (types.length === 0 || types.includes(s.funding))
   );
+
+  if (loading || error) return <LoadState loading={loading} error={error} />;
 
   return (
     <div className="flex min-h-[calc(100vh-4rem)] bg-surface">
