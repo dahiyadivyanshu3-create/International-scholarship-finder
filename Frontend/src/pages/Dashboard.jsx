@@ -4,6 +4,7 @@ import { getScholarships } from "../api/scholarships";
 import { getApplications } from "../api/applications";
 import LoadState from "../components/LoadState";
 import Flag from "../components/Flag";
+import { useSaved } from "../context/SavedContext";
 import { daysLeft, getDeadlineStatus, formatDate } from "../utils/deadline";
 
 const user = { name: "Divyanshu" }; // login system banne ke baad ye asli user se aayega
@@ -23,9 +24,12 @@ const actions = [
 ];
 
 export default function Dashboard() {
+  // 1. Saare hooks sabse upar, kisi bhi return se pehle
+  const { savedIds } = useSaved();
   const { data: sch, loading, error } = useAsync(getScholarships);
   const { data: apps, loading: aLoading } = useAsync(getApplications);
 
+  // 2. Phir loading aur error
   if (loading || aLoading || error) {
     return <LoadState loading={loading || aLoading} error={error} />;
   }
@@ -37,7 +41,7 @@ export default function Dashboard() {
 
   const stats = [
     { label: "Open Scholarships", value: open.length },
-    { label: "Saved Scholarships", value: 0 }, // Saved feature banne par asli count aayega
+    { label: "Saved Scholarships", value: savedIds.length },
     { label: "Applied", value: (apps || []).length },
     { label: "Deadlines Soon", value: deadlinesSoon },
   ];

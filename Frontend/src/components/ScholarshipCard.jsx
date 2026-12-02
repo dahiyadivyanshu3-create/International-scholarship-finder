@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Flag from "./Flag";
+import { useSaved } from "../context/SavedContext";
 import { getDeadlineStatus, formatDate } from "../utils/deadline";
 
 const tones = {
@@ -9,7 +10,9 @@ const tones = {
 };
 
 export default function ScholarshipCard({ s }) {
+  const { isSaved, toggleSaved } = useSaved();
   const status = getDeadlineStatus(s.deadline);
+  const saved = isSaved(s.id);
 
   return (
     <div
@@ -32,12 +35,21 @@ export default function ScholarshipCard({ s }) {
         </p>
       </div>
 
-      <Link
-        to={`/scholarship/${s.id}`}
-        className="rounded-lg border border-primary px-4 py-2 text-center text-sm font-medium text-primary hover:bg-primary hover:text-white"
-      >
-        View Details
-      </Link>
+      <div className="flex items-center gap-3">
+        <button
+          onClick={() => toggleSaved(s.id)}
+          aria-label={saved ? "Remove from saved" : "Save scholarship"}
+          className={`text-2xl ${saved ? "text-red-500" : "text-slate-400 hover:text-red-400"}`}
+        >
+          {saved ? "♥" : "♡"}
+        </button>
+        <Link
+          to={`/scholarship/${s.id}`}
+          className="rounded-lg border border-primary px-4 py-2 text-center text-sm font-medium text-primary hover:bg-primary hover:text-white"
+        >
+          View Details
+        </Link>
+      </div>
     </div>
   );
 }

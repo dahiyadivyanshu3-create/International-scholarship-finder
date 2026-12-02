@@ -4,6 +4,8 @@ import useAsync from "../hooks/useAsync";
 import { getScholarship, getScholarshipDetails } from "../api/scholarships";
 import LoadState from "../components/LoadState";
 import Flag from "../components/Flag";
+import { useSaved } from "../context/SavedContext";
+import { getDeadlineStatus, formatDate } from "../utils/deadline";
 
 const tabs = ["Overview", "Eligibility", "Benefits", "How to Apply", "FAQs"];
 
@@ -21,16 +23,20 @@ function BulletList({ items }) {
 }
 
 export default function Details() {
+  // 1. Saare hooks sabse upar, kisi bhi return se pehle
   const { id } = useParams();
   const [tab, setTab] = useState("Overview");
-
+  const { isSaved, toggleSaved } = useSaved();
   const { data: s, loading, error } = useAsync(() => getScholarship(id), [id]);
   const { data: d, loading: dLoading } = useAsync(() => getScholarshipDetails(id), [id]);
 
+  // 2. Phir loading, error aur not found
   if (loading || dLoading || error) {
     return <LoadState loading={loading || dLoading} error={error} />;
   }
   if (!s) return <p className="p-6">Scholarship not found.</p>;
+
+  const status = getDeadlineStatus(s.deadline);
 
   const renderTab = () => {
     if (!d) return <p className="mt-3 text-sm text-slate-500">Details will be added soon.</p>;
@@ -129,15 +135,31 @@ export default function Details() {
 
         {/* Quick info */}
         <aside className="h-fit rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <button className="w-full rounded-lg bg-primary py-2.5 text-sm font-medium text-white hover:opacity-90">
-            Apply Now
+          <button
+            disabled={status.key === "expired"}
+            className="w-full rounded-lg bg-primary py-2.5 text-sm font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {status.key === "expired" ? "Deadline Passed" : "Apply Now"}
           </button>
+          <button
+            onClick={() => toggleSaved(s.id)}
+            className="mt-3 w-full rounded-lg border border-slate-300 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+          >
+            {isSaved(s.id) ? "Saved ✓" : "Save to Wishlist"}
+          </button>
+
           <h3 className="mt-5 font-semibold text-slate-900">Quick Info</h3>
           <dl className="mt-3 space-y-2 text-sm">
             <div className="flex justify-between"><dt className="text-slate-500">Country</dt><dd>{s.country}</dd></div>
             <div className="flex justify-between"><dt className="text-slate-500">Degree Level</dt><dd>{s.levels.join(", ")}</dd></div>
             <div className="flex justify-between"><dt className="text-slate-500">Funding</dt><dd>{s.funding}</dd></div>
-            <div className="flex justify-between"><dt className="text-slate-500">Deadline</dt><dd className="text-red-500">{s.deadline}</dd></div>
+            <div className="flex justify-between"><dt className="text-slate-500">Deadline</dt><dd>{formatDate(s.deadline)}</dd></div>
+            <div className="flex justify-between">
+              <dt className="text-slate-500">Status</dt>
+              <dd className={status.key === "expired" ? "text-slate-500" : status.key === "soon" ? "font-medium text-amber-600" : "text-green-600"}>
+                {status.label}
+              </dd>
+            </div>
           </dl>
         </aside>
       </div>
