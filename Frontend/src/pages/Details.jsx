@@ -1,34 +1,141 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import scholarships from "../data/scholarships";
+import allDetails from "../data/scholarshipDetails";
 import Flag from "../components/Flag";
+
+const tabs = ["Overview", "Eligibility", "Benefits", "How to Apply", "FAQs"];
+
+function BulletList({ items }) {
+  return (
+    <ul className="mt-3 space-y-2 text-sm text-slate-700">
+      {items.map((i) => (
+        <li key={i} className="flex gap-2">
+          <span className="text-green-600">✓</span>
+          {i}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function Details() {
   const { id } = useParams();
-  const s = scholarships.find((item) => item.id === Number(id));
+  const [tab, setTab] = useState("Overview");
 
+  const s = scholarships.find((item) => item.id === Number(id));
   if (!s) return <p className="p-6">Scholarship not found.</p>;
 
+  const d = allDetails[s.id];
+
+  const renderTab = () => {
+    if (!d) return <p className="mt-3 text-sm text-slate-500">Details will be added soon.</p>;
+
+    switch (tab) {
+      case "Overview":
+        return (
+          <>
+            <h2 className="font-semibold text-slate-900">About the Scholarship</h2>
+            <p className="mt-2 text-sm text-slate-700">{d.about}</p>
+            <h3 className="mt-5 font-semibold text-slate-900">Benefits</h3>
+            <BulletList items={d.benefits} />
+          </>
+        );
+      case "Eligibility":
+        return (
+          <>
+            <h2 className="font-semibold text-slate-900">Who can apply?</h2>
+            <BulletList items={d.eligibility} />
+          </>
+        );
+      case "Benefits":
+        return (
+          <>
+            <h2 className="font-semibold text-slate-900">What you get</h2>
+            <BulletList items={d.benefits} />
+          </>
+        );
+      case "How to Apply":
+        return (
+          <>
+            <h2 className="font-semibold text-slate-900">Application steps</h2>
+            <ol className="mt-3 space-y-2 text-sm text-slate-700">
+              {d.howToApply.map((step, i) => (
+                <li key={step} className="flex gap-3">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-medium text-white">
+                    {i + 1}
+                  </span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+          </>
+        );
+      case "FAQs":
+        return (
+          <div className="space-y-4">
+            {d.faqs.map((f) => (
+              <div key={f.q}>
+                <p className="font-medium text-slate-900">{f.q}</p>
+                <p className="mt-1 text-sm text-slate-600">{f.a}</p>
+              </div>
+            ))}
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
+
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-surface p-6">
+    <div className="min-h-[calc(100vh-4rem)] bg-surface p-4 sm:p-6">
       <Link to="/search" className="text-sm text-primary">← Back to search</Link>
 
-      <div className="mt-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      {/* Header */}
+      <div className="mt-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex items-center gap-4">
-         <Flag code={s.code} country={s.country} className="h-10 w-14 rounded shadow-sm" />
+          <Flag code={s.code} country={s.country} className="h-10 w-14 rounded text-4xl shadow-sm" />
           <div>
             <h1 className="text-xl font-bold text-slate-900">{s.name}</h1>
             <p className="text-sm text-slate-500">
-              {s.country} · <span className="text-green-600">{s.funding}</span>
+              {s.country} · <span className="text-green-600">{s.funding}</span> · {s.levels.join(", ")}
             </p>
           </div>
         </div>
+      </div>
 
-        <div className="mt-6 grid gap-2 text-sm text-slate-700">
-          <p><b>Degree Level:</b> {s.levels.join(", ")}</p>
-          <p><b>Deadline:</b> {s.deadline}</p>
+      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+        {/* Tabs + content */}
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm lg:col-span-2">
+          <div className="flex gap-1 overflow-x-auto border-b border-slate-200 px-3">
+            {tabs.map((t) => (
+              <button
+                key={t}
+                onClick={() => setTab(t)}
+                className={`whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium ${
+                  tab === t ? "border-primary text-primary" : "border-transparent text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+          <div className="p-5">{renderTab()}</div>
         </div>
 
-        <button className="mt-6 rounded-lg bg-primary px-5 py-2 text-sm font-medium text-white">Apply Now</button>
+        {/* Quick info */}
+        <aside className="h-fit rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <button className="w-full rounded-lg bg-primary py-2.5 text-sm font-medium text-white hover:opacity-90">
+            Apply Now
+          </button>
+          <h3 className="mt-5 font-semibold text-slate-900">Quick Info</h3>
+          <dl className="mt-3 space-y-2 text-sm">
+            <div className="flex justify-between"><dt className="text-slate-500">Country</dt><dd>{s.country}</dd></div>
+            <div className="flex justify-between"><dt className="text-slate-500">Degree Level</dt><dd>{s.levels.join(", ")}</dd></div>
+            <div className="flex justify-between"><dt className="text-slate-500">Funding</dt><dd>{s.funding}</dd></div>
+            <div className="flex justify-between"><dt className="text-slate-500">Deadline</dt><dd className="text-red-500">{s.deadline}</dd></div>
+          </dl>
+        </aside>
       </div>
     </div>
   );
