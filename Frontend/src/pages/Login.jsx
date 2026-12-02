@@ -1,18 +1,25 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import AuthLayout from "../components/AuthLayout";
 import FormInput from "../components/FormInput";
+import { useAuth } from "../context/AuthContext";
 
 export default function Login() {
   const [form, setForm] = useState({ email: "", password: "" });
+  const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from?.pathname || "/dashboard";
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log("Login data:", form); // baad mein yahan API call aayegi
-    navigate("/dashboard"); 
+    // Baad mein yahan API call aayegi (POST /auth/login). Abhi naam email se bana rahe hain.
+    const prefix = form.email.split("@")[0];
+    const name = prefix.charAt(0).toUpperCase() + prefix.slice(1);
+    login({ name, email: form.email });
+    navigate(from, { replace: true });
   };
 
   return (

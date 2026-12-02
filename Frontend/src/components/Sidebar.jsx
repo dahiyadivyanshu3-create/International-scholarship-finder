@@ -1,4 +1,5 @@
 import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const links = [
   { to: "/dashboard", label: "Dashboard" },
@@ -16,6 +17,12 @@ const linkClass = ({ isActive }) =>
 
 export default function Sidebar({ open, onClose }) {
   const navigate = useNavigate();
+  const { logout } = useAuth();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
 
   return (
     <aside
@@ -34,7 +41,7 @@ export default function Sidebar({ open, onClose }) {
       </nav>
 
       <button
-        onClick={() => navigate("/login")}
+        onClick={handleLogout}
         className="rounded-lg px-4 py-2.5 text-left text-sm font-medium text-slate-300 hover:bg-white/10"
       >
         Logout

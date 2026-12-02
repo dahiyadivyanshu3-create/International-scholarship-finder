@@ -6,8 +6,9 @@ import LoadState from "../components/LoadState";
 import Flag from "../components/Flag";
 import { useSaved } from "../context/SavedContext";
 import { daysLeft, getDeadlineStatus, formatDate } from "../utils/deadline";
+import { useAuth } from "../context/AuthContext";
 
-const user = { name: "Divyanshu" }; // login system banne ke baad ye asli user se aayega
+
 
 function greeting() {
   const h = new Date().getHours();
@@ -26,6 +27,7 @@ const actions = [
 export default function Dashboard() {
   // 1. Saare hooks sabse upar, kisi bhi return se pehle
   const { savedIds } = useSaved();
+  const { user } = useAuth();
   const { data: sch, loading, error } = useAsync(getScholarships);
   const { data: apps, loading: aLoading } = useAsync(getApplications);
 
