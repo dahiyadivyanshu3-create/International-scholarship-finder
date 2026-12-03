@@ -2,6 +2,7 @@ import { useState } from "react";
 import FormInput from "../components/FormInput";
 import FormSelect from "../components/FormSelect";
 import scholarships from "../data/scholarships";
+import { useAuth } from "../context/AuthContext";
 
 const emptyProfile = {
   name: "", email: "", country: "",
@@ -15,16 +16,19 @@ const sections = [
   { title: "Preferences", fields: ["targetLevel", "preferredCountry"] },
 ];
 
-function loadProfile() {
+function loadProfile(user) {
+  const base = { ...emptyProfile, name: user?.name || "", email: user?.email || "" };
   try {
-    return { ...emptyProfile, ...JSON.parse(localStorage.getItem("profile")) };
+    const saved = JSON.parse(localStorage.getItem("profile")) || {};
+    return { ...base, ...saved, name: saved.name || base.name, email: saved.email || base.email };
   } catch {
-    return emptyProfile;
+    return base;
   }
 }
 
 export default function Profile() {
-  const [form, setForm] = useState(loadProfile);
+  const { user } = useAuth();
+const [form, setForm] = useState(() => loadProfile(user));
   const [saved, setSaved] = useState(false);
 
   const countries = [...new Set(scholarships.map((s) => s.country))];
