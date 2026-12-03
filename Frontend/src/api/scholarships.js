@@ -1,19 +1,22 @@
-import scholarships from "../data/scholarships";
-import details from "../data/scholarshipDetails";
-import delay from "./delay";
+import http from "./http";
 
-// Abhi dummy data. Backend aane par har function ki body axios call se badlegi.
+// 404 ya 400 par null do (page "not found" dikhata hai), baaki errors upar jaane do
+async function getOrNull(url) {
+  try {
+    const { data } = await http.get(url);
+    return data;
+  } catch (err) {
+    const status = err.response?.status;
+    if (status === 404 || status === 400) return null;
+    throw err;
+  }
+}
+
 export async function getScholarships() {
-  await delay();
-  return scholarships;
+  const { data } = await http.get("/scholarships");
+  return data;
 }
 
-export async function getScholarship(id) {
-  await delay();
-  return scholarships.find((s) => s.id === Number(id)) || null;
-}
+export const getScholarship = (id) => getOrNull(`/scholarships/${id}`);
 
-export async function getScholarshipDetails(id) {
-  await delay();
-  return details[Number(id)] || null;
-}
+export const getScholarshipDetails = (id) => getOrNull(`/scholarships/${id}/details`);
