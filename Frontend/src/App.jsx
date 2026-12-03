@@ -12,6 +12,7 @@ import Profile from "./pages/Profile";
 import Saved from "./pages/Saved";
 import Applications from "./pages/Applications";
 import Notifications from "./pages/Notifications";
+import NotFound from "./pages/NotFound";
 
 function PublicLayout() {
   return (
@@ -41,6 +42,7 @@ export default function App() {
         }
       >
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="*" element={<NotFound />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/saved" element={<Saved />} />
         <Route path="/applications" element={<Applications />} />

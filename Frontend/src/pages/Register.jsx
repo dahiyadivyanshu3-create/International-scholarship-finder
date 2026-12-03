@@ -2,22 +2,25 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../components/AuthLayout";
 import FormInput from "../components/FormInput";
+import { useAuth } from "../context/AuthContext";
 
 export default function Register() {
   const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "" });
   const [error, setError] = useState("");
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (form.password.length < 6) return setError("Minimum Six letters");
-    if (form.password !== form.confirm) return setError("Please Enter Same Password");
+    if (form.password.length < 6) return setError("Password must be at least 6 characters.");
+    if (form.password !== form.confirm) return setError("Passwords do not match.");
 
     setError("");
-    console.log("Register data:", form); // baad mein yahan API call aayegi
-    navigate("/login");
+    // Baad mein yahan API call aayegi (POST /auth/register). Password kabhi save nahi karte.
+    login({ name: form.name.trim(), email: form.email });
+    navigate("/profile", { replace: true });
   };
 
   return (
