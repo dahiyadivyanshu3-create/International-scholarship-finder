@@ -7,7 +7,7 @@ const linkClass = ({ isActive }) =>
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
-  const { user, logout } = useAuth();
+ const { user, loading, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -21,7 +21,7 @@ export default function Navbar() {
       <NavLink to="/" end className={linkClass}>Home</NavLink>
       <NavLink to="/search" className={linkClass}>Scholarships</NavLink>
 
-      {user ? (
+      {loading ? null : user ?  (
         <>
           <NavLink to="/dashboard" className={linkClass}>Dashboard</NavLink>
           <button
